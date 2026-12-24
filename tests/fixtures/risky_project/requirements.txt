@@ -1,0 +1,5 @@
+--extra-index-url https://pypi.internal.acme.corp/simple
+requests==2.25.0 --hash=sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789
+reqeusts==1.0.0
+acme-internal-auth==99.9.9
+python-urllib3==0.1.0

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eyer"
+version = "0.1.0"
+description = "Supply Chain Security Analyzer CLI — SBOM, CVEs, Malware, Typosquatting & Dependency Confusion"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+    "pydantic>=2.7.0",
+    "httpx>=0.27.0",
+    "packaging>=24.0",
+    "rapidfuzz>=3.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "respx>=0.21.0",
+]
+
+[project.scripts]
+eyer = "eyer.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eyer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
