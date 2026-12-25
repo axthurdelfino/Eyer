@@ -157,3 +157,16 @@ def test_registry_metadata_flags_new_empty_package(tmp_path: Path) -> None:
     assert len(findings) == 1
     assert findings[0].category == FindingCategory.SUSPICIOUS
     assert findings[0].severity == Severity.MEDIUM
+
+
+@respx.mock
+def test_osv_skips_unpinned_dependencies() -> None:
+    unpinned = _make_dep("requests", None).model_copy(update={"version_spec": ">=2.28.0"})
+    route = respx.post(OSV_BATCH_URL).mock(return_value=httpx.Response(200, json={"results": []}))
+
+    findings = asyncio.run(analyze_osv([unpinned], cache=None, offline=False))
+    assert not route.called
+    assert len(findings) == 1
+    assert findings[0].category == FindingCategory.HYGIENE
+    assert findings[0].severity == Severity.INFO
+    assert findings[0].id == "HYGIENE-UNPINNED-requests"

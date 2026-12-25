@@ -120,12 +120,44 @@ async def analyze_osv(
         return []
 
     findings: list[Finding] = []
+    pinned_deps: list[Dependency] = []
+
+    for dep in dependencies:
+        if dep.version:
+            pinned_deps.append(dep)
+        else:
+            spec_hint = f" ({dep.version_spec})" if dep.version_spec else ""
+            findings.append(
+                Finding(
+                    id=f"HYGIENE-UNPINNED-{dep.normalized_name}",
+                    title=f"Unpinned dependency '{dep.name}'{spec_hint} skipped from CVE lookup",
+                    category=FindingCategory.HYGIENE,
+                    severity=Severity.INFO,
+                    package_name=dep.name,
+                    package_version=None,
+                    ecosystem=dep.ecosystem,
+                    purl=dep.purl,
+                    description=(
+                        f"Dependency '{dep.name}' has no exact pinned version{spec_hint}. "
+                        "Skipping OSV.dev CVE lookup to avoid historical false positives."
+                    ),
+                    recommendation=(
+                        f"Pin '{dep.name}' to an exact version or use a lockfile "
+                        "(e.g. uv.lock, poetry.lock, package-lock.json) for accurate CVE detection."
+                    ),
+                    metadata={"version_spec": dep.version_spec, "source_file": dep.source_file},
+                )
+            )
+
+    if not pinned_deps:
+        return findings
+
     uncached_deps: list[Dependency] = []
     dep_vuln_ids: dict[str, list[str]] = {}
 
     # 1. Check cache for dependency -> vuln ID list
-    for dep in dependencies:
-        cache_key = f"{dep.ecosystem.value}:{dep.normalized_name}:{dep.version or '*'}"
+    for dep in pinned_deps:
+        cache_key = f"{dep.ecosystem.value}:{dep.normalized_name}:{dep.version}"
         cached = cache.get("osv_query", cache_key) if cache else None
         if cached is not None:
             dep_vuln_ids[dep.purl] = cached
@@ -133,19 +165,18 @@ async def analyze_osv(
             uncached_deps.append(dep)
 
     async with httpx.AsyncClient(timeout=timeout) as client:
-        # 2. Batch query uncached dependencies
+        # 2. Batch query uncached pinned dependencies
         if uncached_deps and not offline:
-            queries: list[dict[str, Any]] = []
-            for dep in uncached_deps:
-                q: dict[str, Any] = {
+            queries: list[dict[str, Any]] = [
+                {
                     "package": {
                         "name": dep.name,
                         "ecosystem": dep.ecosystem.value,
-                    }
+                    },
+                    "version": dep.version,
                 }
-                if dep.version:
-                    q["version"] = dep.version
-                queries.append(q)
+                for dep in uncached_deps
+            ]
 
             try:
                 resp = await client.post(OSV_BATCH_URL, json={"queries": queries})
@@ -155,7 +186,7 @@ async def analyze_osv(
                     ids = [v["id"] for v in res.get("vulns", []) if "id" in v]
                     dep_vuln_ids[dep.purl] = ids
                     if cache:
-                        cache_key = f"{dep.ecosystem.value}:{dep.normalized_name}:{dep.version or '*'}"
+                        cache_key = f"{dep.ecosystem.value}:{dep.normalized_name}:{dep.version}"
                         cache.set("osv_query", cache_key, ids)
             except httpx.HTTPError:
                 # Network failure shouldn't abort local static analyzers
@@ -191,7 +222,7 @@ async def analyze_osv(
             await asyncio.gather(*(_fetch_vuln(vid) for vid in ids_to_fetch))
 
     # 4. Build findings
-    for dep in dependencies:
+    for dep in pinned_deps:
         for vid in dep_vuln_ids.get(dep.purl, []):
             vuln = vuln_details.get(vid, {"id": vid, "summary": f"Vulnerability {vid}"})
             findings.append(_vuln_to_finding(dep, vuln))
