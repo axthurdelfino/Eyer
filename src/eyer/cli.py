@@ -113,25 +113,26 @@ def scan(
     all_findings = [*osv_findings, *meta_findings, *typo_findings, *dep_conf_findings]
     report = build_risk_report(parse_result, all_findings)
 
-    if fmt == OutputFormat.JSON:
-        rendered = render_json_report(report)
-        if output:
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text(rendered, encoding="utf-8")
-        else:
-            typer.echo(rendered, nl=False)
-    elif fmt == OutputFormat.MARKDOWN:
-        rendered = render_markdown_report(report)
-        if output:
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text(rendered, encoding="utf-8")
-        else:
-            typer.echo(rendered, nl=False)
-    else:
-        print_terminal_report(report, console=console)
-        if output:
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text(render_markdown_report(report), encoding="utf-8")
+    match fmt:
+        case OutputFormat.JSON:
+            rendered = render_json_report(report)
+            if output:
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_text(rendered, encoding="utf-8")
+            else:
+                typer.echo(rendered, nl=False)
+        case OutputFormat.MARKDOWN:
+            rendered = render_markdown_report(report)
+            if output:
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_text(rendered, encoding="utf-8")
+            else:
+                typer.echo(rendered, nl=False)
+        case OutputFormat.TERMINAL:
+            print_terminal_report(report, console=console)
+            if output:
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_text(render_markdown_report(report), encoding="utf-8")
 
     if should_fail(report, fail_on):
         raise typer.Exit(code=1)

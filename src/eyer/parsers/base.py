@@ -37,16 +37,17 @@ def normalize_name(name: str, ecosystem: Ecosystem) -> str:
 def build_purl(name: str, version: str | None, ecosystem: Ecosystem) -> str:
     """Build a canonical Package URL (PURL)."""
     norm = normalize_name(name, ecosystem)
-    if ecosystem == Ecosystem.PYPI:
-        base = f"pkg:pypi/{quote(norm, safe='-_')}"
-    elif ecosystem == Ecosystem.NPM:
-        if norm.startswith("@") and "/" in norm:
-            scope, pkg = norm.split("/", 1)
-            base = f"pkg:npm/{quote(scope, safe='')}/{quote(pkg, safe='-_')}"
-        else:
-            base = f"pkg:npm/{quote(norm, safe='-_')}"
-    else:
-        base = f"pkg:{ecosystem.value.lower()}/{quote(norm, safe='-_')}"
+    match ecosystem:
+        case Ecosystem.PYPI:
+            base = f"pkg:pypi/{quote(norm, safe='-_')}"
+        case Ecosystem.NPM:
+            if norm.startswith("@") and "/" in norm:
+                scope, pkg = norm.split("/", 1)
+                base = f"pkg:npm/{quote(scope, safe='')}/{quote(pkg, safe='-_')}"
+            else:
+                base = f"pkg:npm/{quote(norm, safe='-_')}"
+        case _:
+            base = f"pkg:{ecosystem.value.lower()}/{quote(norm, safe='-_')}"
 
     if version:
         return f"{base}@{quote(version, safe='.+_-')}"
@@ -126,22 +127,25 @@ def discover_and_parse(target: Path) -> ParseResult:
         signals: list[ConfigSignal] = []
         matched = True
 
-        if fname == "requirements.txt" or (fname.startswith("requirements") and fname.endswith(".txt")):
-            deps, signals = parse_requirements_txt(file_path)
-        elif fname == "pyproject.toml":
-            deps, signals = parse_pyproject_toml(file_path)
-        elif fname == "poetry.lock":
-            deps, signals = parse_poetry_lock(file_path)
-        elif fname == "uv.lock":
-            deps, signals = parse_uv_lock(file_path)
-        elif fname == "package.json":
-            deps, signals = parse_package_json(file_path)
-        elif fname == "package-lock.json":
-            deps, signals = parse_package_lock_json(file_path)
-        elif fname == ".npmrc":
-            signals = parse_npmrc(file_path)
-        else:
-            matched = False
+        match fname:
+            case name if name == "requirements.txt" or (
+                name.startswith("requirements") and name.endswith(".txt")
+            ):
+                deps, signals = parse_requirements_txt(file_path)
+            case "pyproject.toml":
+                deps, signals = parse_pyproject_toml(file_path)
+            case "poetry.lock":
+                deps, signals = parse_poetry_lock(file_path)
+            case "uv.lock":
+                deps, signals = parse_uv_lock(file_path)
+            case "package.json":
+                deps, signals = parse_package_json(file_path)
+            case "package-lock.json":
+                deps, signals = parse_package_lock_json(file_path)
+            case ".npmrc":
+                signals = parse_npmrc(file_path)
+            case _:
+                matched = False
 
         if matched:
             rel = str(file_path.relative_to(target)) if target.is_dir() else file_path.name

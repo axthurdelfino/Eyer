@@ -122,17 +122,18 @@ async def inspect_registry_metadata(
 
                     try:
                         resp = await client.get(url)
-                        if resp.status_code == 404:
-                            signals = {"exists": False}
-                        elif resp.status_code == 200:
-                            data = resp.json()
-                            signals = (
-                                _extract_pypi_signals(dep, data)
-                                if dep.ecosystem == Ecosystem.PYPI
-                                else _extract_npm_signals(dep, data)
-                            )
-                        else:
-                            return
+                        match resp.status_code:
+                            case 404:
+                                signals = {"exists": False}
+                            case 200:
+                                data = resp.json()
+                                signals = (
+                                    _extract_pypi_signals(dep, data)
+                                    if dep.ecosystem == Ecosystem.PYPI
+                                    else _extract_npm_signals(dep, data)
+                                )
+                            case _:
+                                return
                         meta_results[dep.purl] = signals
                         if cache:
                             cache.set("registry_meta", cache_key, signals)

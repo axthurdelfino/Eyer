@@ -23,21 +23,25 @@ def _map_severity(vuln: dict[str, Any], is_malware: bool) -> Severity:
         return Severity.CRITICAL
 
     db_sev = str((vuln.get("database_specific") or {}).get("severity", "")).upper()
-    if db_sev in {"CRITICAL", "HIGH", "MODERATE", "MEDIUM", "LOW"}:
-        return Severity.MEDIUM if db_sev == "MODERATE" else Severity(db_sev)
+    match db_sev:
+        case "MODERATE":
+            return Severity.MEDIUM
+        case "CRITICAL" | "HIGH" | "MEDIUM" | "LOW":
+            return Severity(db_sev)
 
     # Fallback: check numeric CVSS scores if present
     for sev_entry in vuln.get("severity", []):
         score_str = str(sev_entry.get("score", "")).strip()
         if _CVSS_SCORE_RE.match(score_str):
-            score = float(score_str)
-            if score >= 9.0:
-                return Severity.CRITICAL
-            if score >= 7.0:
-                return Severity.HIGH
-            if score >= 4.0:
-                return Severity.MEDIUM
-            return Severity.LOW
+            match float(score_str):
+                case s if s >= 9.0:
+                    return Severity.CRITICAL
+                case s if s >= 7.0:
+                    return Severity.HIGH
+                case s if s >= 4.0:
+                    return Severity.MEDIUM
+                case _:
+                    return Severity.LOW
 
     return Severity.MEDIUM
 
