@@ -1,0 +1,17 @@
+# Manifest intencionalmente vulnerável para testar o Eyer
+--extra-index-url https://pypi.internal.acme.corp/simple
+--trusted-host pypi.internal.acme.corp
+
+# Pacotes com CVEs reais conhecidas (detectados online via OSV.dev)
+requests==2.25.0
+urllib3==1.25.8
+PyYAML==5.3.1
+Django==3.2.0
+
+# Indicadores de Typosquatting / Homoglyph / Combosquatting
+reqeusts==1.0.0
+p1llow==9.0.0
+python-fastapi==0.1.0
+
+# Indicador de Dependency Confusion (versão 99.9.9 + prefixo interno acme-)
+acme-billing-core==99.9.9

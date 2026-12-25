@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from eyer.models import ConfigSignal, Dependency, Ecosystem
+from eyer.model import ConfigSignal, Dependency, Ecosystem
 from eyer.parsers.base import build_purl, normalize_name
 
 _EXACT_SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")

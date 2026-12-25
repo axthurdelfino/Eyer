@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 
 from eyer.cache import LocalCache
-from eyer.models import Dependency, Finding, FindingCategory, Severity
+from eyer.model import Dependency, Finding, FindingCategory, Severity
 
 OSV_BATCH_URL = "https://api.osv.dev/v1/querybatch"
 OSV_VULN_URL = "https://api.osv.dev/v1/vulns/{vuln_id}"

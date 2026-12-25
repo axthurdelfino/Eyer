@@ -6,7 +6,7 @@ from collections import Counter
 from datetime import datetime, timezone
 
 from eyer import __version__
-from eyer.models import Finding, FindingCategory, ParseResult, RiskReport, Severity
+from eyer.model import Finding, FindingCategory, ParseResult, RiskReport, Severity
 
 _SEVERITY_WEIGHTS: dict[Severity, int] = {
     Severity.CRITICAL: 35,

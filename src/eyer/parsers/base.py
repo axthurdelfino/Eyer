@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
-from eyer.models import ConfigSignal, Dependency, Ecosystem, ParseResult
+from eyer.model import ConfigSignal, Dependency, Ecosystem, ParseResult
 
 IGNORED_DIRS = {
     ".git",

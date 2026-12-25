@@ -11,7 +11,7 @@ import httpx
 
 from eyer.analyzers.typosquatting import load_popular_packages
 from eyer.cache import LocalCache
-from eyer.models import Dependency, Ecosystem, Finding, FindingCategory, Severity
+from eyer.model import Dependency, Ecosystem, Finding, FindingCategory, Severity
 
 PYPI_JSON_URL = "https://pypi.org/pypi/{name}/json"
 NPM_REGISTRY_URL = "https://registry.npmjs.org/{name}"

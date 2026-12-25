@@ -14,7 +14,7 @@ from eyer.analyzers.heuristics import inspect_registry_metadata
 from eyer.analyzers.osv import OSV_BATCH_URL, analyze_osv
 from eyer.analyzers.typosquatting import analyze_typosquatting
 from eyer.cache import LocalCache
-from eyer.models import ConfigSignal, Dependency, Ecosystem, FindingCategory, Severity
+from eyer.model import ConfigSignal, Dependency, Ecosystem, FindingCategory, Severity
 from eyer.parsers import build_purl, normalize_name
 
 

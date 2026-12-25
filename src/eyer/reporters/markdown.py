@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from eyer.models import RiskReport
+from eyer.model import RiskReport
 
 
 def render_markdown_report(report: RiskReport) -> str:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from eyer.models import RiskReport
+from eyer.model import RiskReport
 
 
 def render_json_report(report: RiskReport) -> str:

@@ -6,7 +6,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from eyer.models import RiskReport, Severity
+from eyer.model import RiskReport, Severity
 
 _SEV_STYLE: dict[Severity, str] = {
     Severity.CRITICAL: "bold white on red",

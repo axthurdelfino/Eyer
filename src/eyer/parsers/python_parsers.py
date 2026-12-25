@@ -8,7 +8,7 @@ from pathlib import Path
 
 from packaging.requirements import InvalidRequirement, Requirement
 
-from eyer.models import ConfigSignal, Dependency, Ecosystem
+from eyer.model import ConfigSignal, Dependency, Ecosystem
 from eyer.parsers.base import build_purl, normalize_name
 
 _EXACT_VERSION_RE = re.compile(r"==\s*([^\s,;]+)")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from eyer.models import ConfigSignal, Dependency, Finding, FindingCategory, Severity
+from eyer.model import ConfigSignal, Dependency, Finding, FindingCategory, Severity
 
 _MAJOR_VERSION_RE = re.compile(r"^\s*(?:==|~=|>=|\^|~)?\s*(\d+)\.")
 

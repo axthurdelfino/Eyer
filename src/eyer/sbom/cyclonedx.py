@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from eyer import __version__
-from eyer.models import ParseResult
+from eyer.model import ParseResult
 
 
 def generate_cyclonedx_sbom(parse_result: ParseResult) -> dict[str, Any]:

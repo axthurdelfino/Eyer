@@ -15,7 +15,7 @@ from eyer.analyzers.heuristics import inspect_registry_metadata
 from eyer.analyzers.osv import analyze_osv
 from eyer.analyzers.typosquatting import analyze_typosquatting
 from eyer.cache import LocalCache
-from eyer.models import Severity
+from eyer.model import Severity
 from eyer.parsers import discover_and_parse
 from eyer.reporters import print_terminal_report, render_json_report, render_markdown_report
 from eyer.sbom import write_cyclonedx_sbom

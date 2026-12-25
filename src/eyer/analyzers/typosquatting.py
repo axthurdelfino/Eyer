@@ -8,7 +8,7 @@ from pathlib import Path
 
 from rapidfuzz.distance import DamerauLevenshtein
 
-from eyer.models import Dependency, Ecosystem, Finding, FindingCategory, Severity
+from eyer.model import Dependency, Ecosystem, Finding, FindingCategory, Severity
 
 _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 

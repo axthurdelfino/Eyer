@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from eyer.models import Ecosystem
+from eyer.model import Ecosystem
 from eyer.parsers import build_purl, discover_and_parse, normalize_name
 
 FIXTURES = Path(__file__).parent / "fixtures" / "risky_project"
